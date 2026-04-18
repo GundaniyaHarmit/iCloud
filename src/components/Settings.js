@@ -44,6 +44,7 @@ const Settings = ({ user, onBack, onUpdate, theme, setTheme }) => {
     const formData = new FormData();
     formData.append('fullname', fullname);
     formData.append('email', email);
+    formData.append('theme', theme);
     if (file) {
       formData.append('profilePhoto', file);
     } else {
@@ -56,6 +57,7 @@ const Settings = ({ user, onBack, onUpdate, theme, setTheme }) => {
       });
       onUpdate(response.data);
       showAlert("Profile Saved on Local Disk Successfully!", "success");
+      setTimeout(() => window.location.reload(), 1500);
     } catch (err) { 
         showAlert("Error updating profile: " + (err.response?.data?.message || err.message)); 
     } finally { setLoading(false); }

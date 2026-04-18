@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Calendar as CalendarIcon, Plus, ArrowLeft, MapPin, Clock, Trash2, Edit } from 'lucide-react';
 import axios from 'axios';
 
@@ -8,6 +8,7 @@ const Calendar = ({ user, onBack }) => {
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [alert, setAlert] = useState(null); // { type: 'success', message: '' }
+  const scrollRef = useRef(null);
 
   const API_URL = 'http://localhost:5000/api/services/events';
 
@@ -19,6 +20,12 @@ const Calendar = ({ user, onBack }) => {
   }, [user.id]);
 
   useEffect(() => { fetchEvents(); }, [fetchEvents]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [events]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -108,7 +115,7 @@ const Calendar = ({ user, onBack }) => {
           </div>
         </div>
         <div className="col-md-7">
-          <div className="glass-card p-4 h-100 overflow-auto" style={{ maxHeight: '600px' }}>
+          <div ref={scrollRef} className="glass-card p-4 h-100 overflow-auto" style={{ maxHeight: '600px' }}>
             <h5 className="mb-4 text-dark font-semibold">Your Schedule</h5>
             <div className="d-flex flex-column gap-3">
                 {events.map(ev => (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import { 
   Users, 
@@ -23,6 +23,7 @@ const Contacts = ({ user, onBack, onChat, onCall }) => {
   const [showModal, setShowModal] = useState(false);
   const [editingContact, setEditingContact] = useState(null);
   const [formData, setFormData] = useState({ name: '', email: '', phone: '' });
+  const scrollRef = useRef(null);
 
   const API_URL = 'http://localhost:5000/api/contacts';
 
@@ -40,6 +41,12 @@ const Contacts = ({ user, onBack, onChat, onCall }) => {
   useEffect(() => {
     fetchContacts();
   }, [fetchContacts]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [contacts]);
 
   const handleOpenModal = (contact = null) => {
     if (contact) {
@@ -121,7 +128,7 @@ const Contacts = ({ user, onBack, onChat, onCall }) => {
         </div>
 
         {/* Contacts List */}
-        <div className="flex-grow-1 overflow-auto pe-2" style={{ maxHeight: '60vh' }}>
+        <div ref={scrollRef} className="flex-grow-1 overflow-auto pe-2" style={{ maxHeight: '60vh' }}>
           {loading ? (
             <div className="text-center py-5">
               <div className="spinner-border text-primary" role="status"></div>

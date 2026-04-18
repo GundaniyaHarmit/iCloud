@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { StickyNote, ArrowLeft, Trash2, Edit } from 'lucide-react';
 import axios from 'axios';
 import Alert from './Alert';
@@ -10,6 +10,7 @@ const Notes = ({ user, onBack }) => {
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [alert, setAlert] = useState(null); // { type: 'success', message: '' }
+  const scrollRef = useRef(null);
 
   const API_URL = 'http://localhost:5000/api/services/notes';
 
@@ -21,6 +22,12 @@ const Notes = ({ user, onBack }) => {
   }, [user.id]);
 
   useEffect(() => { fetchNotes(); }, [fetchNotes]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [notes]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -101,7 +108,7 @@ const Notes = ({ user, onBack }) => {
           </div>
         </div>
         <div className="col-md-7">
-          <div className="glass-card p-4 h-100 overflow-auto" style={{ maxHeight: '600px' }}>
+          <div ref={scrollRef} className="glass-card p-4 h-100 overflow-auto" style={{ maxHeight: '600px' }}>
             <h5 className="mb-4 text-dark font-semibold">All Notes</h5>
             {notes.map(n => (
               <div key={n._id} className="p-3 bg-white bg-opacity-70 rounded-3 mb-3 border shadow-sm hover-scale shadow-sm position-relative">

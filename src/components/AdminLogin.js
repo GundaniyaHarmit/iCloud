@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Lock, User, AlertCircle, Play, Database } from 'lucide-react';
+import { Shield, Lock, User, AlertCircle, Play, Database, Eye, EyeOff } from 'lucide-react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
@@ -9,6 +9,7 @@ const AdminLogin = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   const API_URL = 'http://127.0.0.1:5000/api/admin';
@@ -61,11 +62,11 @@ const AdminLogin = () => {
         <form onSubmit={handleLogin}>
           <div className="mb-4">
              <label className="form-label small fw-bold text-uppercase text-white ls-wide">Admin Identifier</label>
-             <div className="input-group shadow-sm rounded-3 overflow-hidden">
-                <span className="input-group-text bg-transparent border-end-0 text-white" style={{ borderColor: 'rgba(255, 255, 255, 0.2)' }}><User size={18} /></span>
-                <input 
-                  type="text" 
-                  className="form-control form-control-dark border-start-0 py-2.5" 
+              <div className="input-group shadow-sm rounded-3 overflow-hidden">
+                 <span className="input-group-text bg-transparent border-end-0 text-white" style={{ borderColor: 'rgba(255, 255, 255, 0.2)' }}><User size={18} /></span>
+                 <input 
+                   type="text" 
+                   className="form-control form-control-dark border-start-0 py-2.5" 
                   placeholder="admin"
                   value={adminId} 
                   onChange={(e) => setAdminId(e.target.value)} 
@@ -73,19 +74,21 @@ const AdminLogin = () => {
                 />
              </div>
           </div>
-          
-          <div className="mb-5">
-             <label className="form-label small fw-bold text-uppercase text-white ls-wide">Password</label>
-             <div className="input-group shadow-sm rounded-3 overflow-hidden">
-                <span className="input-group-text bg-transparent border-end-0 text-white" style={{ borderColor: 'rgba(255,255,255,0.2)' }}><Lock size={18} /></span>
+           <div className="mb-5">
+              <label className="form-label small fw-bold text-uppercase text-white ls-wide">Password</label>
+              <div className="input-group shadow-sm rounded-3 overflow-hidden">
+                 <span className="input-group-text bg-transparent border-end-0 text-white" style={{ borderColor: 'rgba(255,255,255,0.2)' }}><Lock size={18} /></span>
                 <input 
-                  type="password" 
-                  className="form-control form-control-dark border-start-0 py-2.5" 
+                  type={showPassword ? "text" : "password"} 
+                  className="form-control form-control-dark border-start-0 border-end-0 py-2.5" 
                   placeholder="••••••••"
                   value={password} 
                   onChange={(e) => setPassword(e.target.value)} 
                   required 
                 />
+                <span className="input-group-text bg-transparent border-start-0 text-white" style={{ borderColor: 'rgba(255,255,255,0.2)', cursor: 'pointer' }} onClick={() => setShowPassword(!showPassword)}>
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </span>
              </div>
           </div>
 

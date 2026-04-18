@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
 import {
   Users, Mail, ImageIcon, StickyNote, Calendar, Cloud,
@@ -11,6 +11,7 @@ const AdminDashboard = () => {
   const [activeTab, setActiveTab] = useState('admins');
   const [loading, setLoading] = useState(true);
   const [adminName, setAdminName] = useState('Admin');
+  const scrollRef = useRef(null);
 
   // Creation States
   const [showAddForm, setShowAddForm] = useState(false);
@@ -43,6 +44,12 @@ const AdminDashboard = () => {
     if (storedAdminId) setAdminName(storedAdminId);
     fetchData();
   }, [navigate, fetchData]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [activeTab, data]);
 
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
@@ -81,7 +88,7 @@ const AdminDashboard = () => {
   const handleAddRecord = async (e) => {
     e.preventDefault();
     try {
-      let endpoint = '';
+      let endpoint = ''; 
       let payload = { ...newRecord };
 
       if (editingRecord) {
@@ -157,14 +164,14 @@ const AdminDashboard = () => {
 
         <button
           onClick={handleLogout}
-          className="btn btn-outline-dark w-100 mt-auto d-flex align-items-center gap-3 py-3 px-4 rounded-3 border-0 admin-sidebar-link"
+          className="btn btn-outline-dark w-100 mt-auto d-flex align-items-center gap-3 py-3 px-4 rounded-3 border-0 admin-sidebar-link text-white"
         >
           <LogOut size={18} /> Logout
         </button>
       </div>
 
       {/* Main Content */}
-      <div className="flex-grow-1 p-5 overflow-auto" style={{ maxHeight: '100vh' }}>
+      <div ref={scrollRef} className="flex-grow-1 p-5 overflow-auto" style={{ maxHeight: '100vh' }}>
         <header className="mb-5 d-flex justify-content-between align-items-end">
           <div>
             <h1 className="fw-bold mb-1 text-capitalize">Welcome back, {adminName}😎</h1>
@@ -212,6 +219,7 @@ const AdminDashboard = () => {
                         <div className="col-md-3"><input className="form-control bg-dark text-white border-secondary" placeholder="Email" value={newRecord.email} onChange={e => setNewRecord({ ...newRecord, email: e.target.value })} required={!editingRecord} /></div>
                         <div className="col-md-2"><input className="form-control bg-dark text-white border-secondary" placeholder="Phone" value={newRecord.phoneNumber} onChange={e => setNewRecord({ ...newRecord, phoneNumber: e.target.value })} required={!editingRecord} /></div>
                         <div className="col-md-2"><input className="form-control bg-dark text-white border-secondary" type="password" placeholder={editingRecord ? "New Pass (Optional)" : "Password"} value={newRecord.password} onChange={e => setNewRecord({ ...newRecord, password: e.target.value })} required={!editingRecord} /></div>
+                        <div className="col-md-2"><input className="form-control bg-dark text-white border-secondary" placeholder="Theme (CSS/Gradient)" value={newRecord.theme} onChange={e => setNewRecord({ ...newRecord, theme: e.target.value })} /></div>
                       </>
                     )}
                     {activeTab === 'mails' && (
@@ -269,10 +277,10 @@ const AdminDashboard = () => {
 
         <div className="rounded-4 shadow-lg border border-secondary p-0 overflow-hidden" style={{ background: 'rgba(0,0,0,0.2)' }}>
           <table className="table table-dark table-hover mb-0 align-middle bg-transparent">
-            <thead className="border-bottom border-secondary text-uppercase small ls-wide">
+            <thead className="border-bottom border-secondary text-uppercase small ls-wide text-white">
               <tr>
                 {activeTab === 'admins' && <><th>Admin ID</th><th>Joined</th><th>Status</th><th className="text-end pe-4">Actions</th></>}
-                {activeTab === 'users' && <><th>Profile</th><th>Name</th><th>Email</th><th>Created</th><th className="text-end pe-4">Actions</th></>}
+                {activeTab === 'users' && <><th>Profile</th><th>Name</th><th>Email</th><th>Theme</th><th>Created</th><th className="text-end pe-4">Actions</th></>}
                 {activeTab === 'mails' && <><th>Sender</th><th>Recipient</th><th>Subject</th><th>Preview</th><th className="text-end pe-4">Actions</th></>}
                 {activeTab === 'photos' && <><th>Owner</th><th>Preview</th><th>Caption</th><th className="text-end pe-4">Actions</th></>}
                 {activeTab === 'notes' && <><th>Owner</th><th>Title</th><th className="text-truncate" style={{ maxWidth: '300px' }}>Content</th><th className="text-end pe-4">Actions</th></>}
@@ -286,7 +294,7 @@ const AdminDashboard = () => {
                 <tr key={item._id}>
                   {activeTab === 'admins' && (
                     <>
-                      <td className="fw-bold">{item.adminId}</td>
+                      <td className="fw-bold text-white">{item.adminId}</td>
                       <td className="text-white small">{new Date(item.createdAt).toLocaleString()}</td>
                       <td><span className="badge bg-dark shadow-sm">Active</span></td>
                       <td className="text-end pe-3">
@@ -306,8 +314,11 @@ const AdminDashboard = () => {
                           </div>
                         )}
                       </td>
-                      <td className="fw-bold">{item.fullname}</td>
+                      <td className="fw-bold text-white">{item.fullname}</td>
                       <td>{item.email}</td>
+                      <td>
+                        <div className="rounded-2 border" style={{ width: '60px', height: '20px', background: item.theme || 'linear-gradient(135deg, #1d976c 0%, #93f9b9 100%)' }} title={item.theme}></div>
+                      </td>
                       <td className="text-white small">{new Date(item.createdAt).toLocaleDateString()}</td>
                       <td className="text-end pe-3">
                         <button className="btn btn-sm btn-outline-dark border-0 me-2" onClick={() => { setEditingRecord(item); setNewRecord({ ...item, userId: item.userId?._id || item.userId }); setShowAddForm(true); }}><Edit size={16} /></button>
@@ -319,7 +330,7 @@ const AdminDashboard = () => {
                     <>
                       <td className="fw-semibold text-white">{item.senderId?.fullname || 'Unknown'}</td>
                       <td className="text-white">{item.recipient}</td>
-                      <td className="fw-medium">{item.subject}</td>
+                      <td className="fw-medium text-white">{item.subject}</td>
                       <td className="text-white small text-truncate" style={{ maxWidth: '200px' }}>{item.body}</td>
                       <td className="text-end pe-3">
                         <button className="btn btn-sm btn-outline-dark border-0 me-2" onClick={() => { setEditingRecord(item); setNewRecord({ ...item, userId: item.senderId?._id || item.senderId }); setShowAddForm(true); }}><Edit size={16} /></button>
@@ -341,7 +352,7 @@ const AdminDashboard = () => {
                   {activeTab === 'notes' && (
                     <>
                       <td className="fw-bold text-white">{item.userId?.fullname || 'Deleted'}</td>
-                      <td className="fw-bold">{item.title}</td>
+                      <td className="fw-bold text-white">{item.title}</td>
                       <td className="text-white" style={{ maxWidth: '300px', whiteSpace: 'pre-wrap' }}>{item.content}</td>
                       <td className="text-end pe-3">
                         <button className="btn btn-sm btn-outline-dark border-0 me-2" onClick={() => { setEditingRecord(item); setNewRecord({ ...item, userId: item.userId?._id || item.userId }); setShowAddForm(true); }}><Edit size={16} /></button>
@@ -352,7 +363,7 @@ const AdminDashboard = () => {
                   {activeTab === 'events' && (
                     <>
                       <td className="fw-bold text-white">{item.userId?.fullname || 'Deleted'}</td>
-                      <td className="fw-bold">{item.title}</td>
+                      <td className="fw-bold text-white">{item.title}</td>
                       <td><span className="badge bg-dark px-3 py-2 shadow-sm fw-light">{new Date(item.date).toLocaleDateString()}</span></td>
                       <td className="text-white small">{item.location || 'N/A'}</td>
                       <td className="text-end pe-3">
@@ -364,7 +375,7 @@ const AdminDashboard = () => {
                   {activeTab === 'files' && (
                     <>
                       <td className="fw-bold text-white">{item.userId?.fullname || 'Deleted'}</td>
-                      <td className="fw-bold">{item.name}</td>
+                      <td className="fw-bold text-white">{item.name}</td>
                       <td className="text-white small">{item.size || '0 KB'}</td>
                       <td><span className="badge bg-dark shadow-sm">{item.type}</span></td>
                       <td className="text-end pe-3">
@@ -376,7 +387,7 @@ const AdminDashboard = () => {
                   {activeTab === 'contacts' && (
                     <>
                       <td className="fw-bold text-white">{item.userId?.fullname || 'Deleted'}</td>
-                      <td className="fw-bold">{item.name}</td>
+                      <td className="fw-bold text-white">{item.name}</td>
                       <td>{item.email || 'N/A'}</td>
                       <td>{item.phone}</td>
                       <td className="text-end pe-3">

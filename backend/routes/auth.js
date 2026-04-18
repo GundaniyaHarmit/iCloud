@@ -54,7 +54,7 @@ router.post('/register', async (req, res) => {
     res.status(201).json({ 
       message: "User created successfully", 
       token, 
-      user: { id: newUser._id, fullname: newUser.fullname, email: newUser.email, phoneNumber: newUser.phoneNumber, profilePhoto: newUser.profilePhoto } 
+      user: { id: newUser._id, fullname: newUser.fullname, email: newUser.email, phoneNumber: newUser.phoneNumber, profilePhoto: newUser.profilePhoto, theme: newUser.theme } 
     });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -77,7 +77,7 @@ router.post('/login', async (req, res) => {
     }
 
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || 'secret', { expiresIn: '1h' });
-    res.json({ token, user: { id: user._id, fullname: user.fullname, email: user.email, phoneNumber: user.phoneNumber, profilePhoto: user.profilePhoto } });
+    res.json({ token, user: { id: user._id, fullname: user.fullname, email: user.email, phoneNumber: user.phoneNumber, profilePhoto: user.profilePhoto, theme: user.theme } });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -85,7 +85,7 @@ router.post('/login', async (req, res) => {
 
 // Update Profile
 router.put('/update/:id', upload.single('profilePhoto'), async (req, res) => {
-  const { fullname, email } = req.body;
+  const { fullname, email, theme } = req.body;
   let profilePhoto = req.body.profilePhoto;
 
   if (req.file) {
@@ -108,8 +108,11 @@ router.put('/update/:id', upload.single('profilePhoto'), async (req, res) => {
 
     const oldEmail = oldUser.email;
 
-    const updateData = { fullname, profilePhoto };
+    const updateData = {};
+    if (fullname) updateData.fullname = fullname;
+    if (profilePhoto) updateData.profilePhoto = profilePhoto;
     if (email) updateData.email = email;
+    if (theme) updateData.theme = theme;
 
     const user = await User.findByIdAndUpdate(
       req.params.id, 
@@ -122,7 +125,7 @@ router.put('/update/:id', upload.single('profilePhoto'), async (req, res) => {
       await Mail.updateMany({ recipient: oldEmail }, { recipient: email });
     }
 
-    res.json({ id: user._id, fullname: user.fullname, email: user.email, profilePhoto: user.profilePhoto });
+    res.json({ id: user._id, fullname: user.fullname, email: user.email, profilePhoto: user.profilePhoto, theme: user.theme });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

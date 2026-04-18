@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Send, AtSign, MessageCircle, ArrowLeft, Mail as MailIcon, Trash2 } from 'lucide-react';
 import axios from 'axios';
 
@@ -12,6 +12,7 @@ const Mail = ({ user, onBack }) => {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [alert, setAlert] = useState(null); // { type: 'success', message: '' }
+  const scrollRef = useRef(null);
 
   const API_URL = 'http://localhost:5000/api/mail';
 
@@ -19,6 +20,12 @@ const Mail = ({ user, onBack }) => {
     fetchSentMails();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [sentMails]);
 
   const fetchSentMails = async () => {
     try {
@@ -161,7 +168,7 @@ const Mail = ({ user, onBack }) => {
 
         {/* Sent Mails List */}
         <div className="col-lg-7">
-          <div className="glass-card shadow-lg p-4 h-100 overflow-auto" style={{ maxHeight: '600px' }}>
+          <div ref={scrollRef} className="glass-card shadow-lg p-4 h-100 overflow-auto" style={{ maxHeight: '600px' }}>
             <h4 className="fw-bold mb-4 text-dark">Sent History</h4>
 
             {fetching ? (

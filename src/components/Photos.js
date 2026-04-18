@@ -10,6 +10,7 @@ const Photos = ({ user, onBack }) => {
   const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState(null); // { type: 'success', message: '' }
   const fileInputRef = useRef();
+  const scrollRef = useRef(null);
 
   const showAlert = (message, type = 'danger') => {
     setAlert({ message, type });
@@ -26,6 +27,12 @@ const Photos = ({ user, onBack }) => {
   }, [user.id, API_URL]);
 
   useEffect(() => { fetchPhotos(); }, [fetchPhotos]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [photos]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -118,7 +125,7 @@ const Photos = ({ user, onBack }) => {
           </div>
         </div>
         <div className="col-md-8">
-            <div className="row row-cols-2 row-cols-lg-4 g-3 mt-1">
+            <div ref={scrollRef} className="row row-cols-2 row-cols-lg-4 g-3 mt-1 overflow-auto" style={{ maxHeight: '70vh' }}>
                 {photos.map(p => (
                     <div key={p._id} className="col">
                         <div className="rounded-4 overflow-hidden shadow-lg bg-white p-1 hover-zoom h-100 d-flex flex-column transition-all border border-light position-relative group">

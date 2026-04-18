@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Cloud, Lock, User, AtSign, CheckCircle } from 'lucide-react';
+import { Cloud, Lock, User, AtSign, CheckCircle, Eye, EyeOff } from 'lucide-react';
 import PhoneInput, { parsePhoneNumber } from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import axios from 'axios';
@@ -18,6 +18,7 @@ const Auth = ({ mode, onLogin }) => {
   const [country, setCountry] = useState(); // Auto-detected or manually selected
   const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const showAlert = (message, type = 'danger') => {
     setAlert({ message, type });
@@ -236,14 +237,17 @@ const Auth = ({ mode, onLogin }) => {
                 <Lock size={18} className="text-muted" />
               </span>
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 name="password"
-                className="form-control border-start-0"
+                className="form-control border-start-0 border-end-0"
                 placeholder="********"
                 value={formData.password}
                 onChange={handleChange}
                 required
               />
+              <span className="input-group-text bg-white border-start-0 text-muted" style={{ cursor: 'pointer' }} onClick={() => setShowPassword(!showPassword)}>
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </span>
             </div>
           </div>
 
@@ -255,16 +259,19 @@ const Auth = ({ mode, onLogin }) => {
                   <CheckCircle size={18} className="text-muted" />
                 </span>
                 <input
-                  type="password"
-                  name="confirmPassword"
-                  className="form-control border-start-0"
-                  placeholder="********"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
+                type={showPassword ? "text" : "password"}
+                name="confirmPassword"
+                className="form-control border-start-0 border-end-0"
+                placeholder="********"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                required
+              />
+              <span className="input-group-text bg-white border-start-0 text-muted" style={{ cursor: 'pointer' }} onClick={() => setShowPassword(!showPassword)}>
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </span>
             </div>
+          </div>
           )}
 
           {mode === 'recover' && (

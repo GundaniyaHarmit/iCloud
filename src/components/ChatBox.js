@@ -181,18 +181,20 @@ const ChatBox = ({ currentUser, initialChat, onStartCall }) => {
   }, [currentUser.id]);
 
   const scrollToBottom = (isSmooth = true) => {
-    if (messagesEndRef.current) {
-        messagesEndRef.current.scrollIntoView({ 
-            behavior: isSmooth ? 'smooth' : 'auto',
-            block: 'end'
-        });
+    if (scrollContainerRef.current) {
+      const { scrollHeight, clientHeight } = scrollContainerRef.current;
+      scrollContainerRef.current.scrollTo({
+        top: scrollHeight - clientHeight,
+        behavior: isSmooth ? 'smooth' : 'auto'
+      });
     }
   };
 
   const handleScroll = () => {
     if (scrollContainerRef.current) {
       const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current;
-      const isNearBottom = scrollHeight - scrollTop <= clientHeight + 150;
+      // Show button if we're more than 300px away from bottom
+      const isNearBottom = scrollHeight - scrollTop <= clientHeight + 300;
       setShowScrollButton(!isNearBottom);
     }
   };
@@ -260,17 +262,24 @@ const ChatBox = ({ currentUser, initialChat, onStartCall }) => {
       if (isInitialLoad.current) {
         scrollToBottom(false);
         isInitialLoad.current = false;
+        
+        // Secondary scroll after a short delay to account for dynamic content/images
+        setTimeout(() => scrollToBottom(false), 100);
+        setTimeout(() => scrollToBottom(false), 500);
       } else {
         const container = scrollContainerRef.current;
         if (container) {
-          const isNearBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 250;
-          if (isNearBottom) {
+          const isNearBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 400;
+          const lastMessage = messages[messages.length - 1];
+          const isMyMessage = lastMessage?.senderId === currentUser.id;
+
+          if (isNearBottom || isMyMessage) {
             scrollToBottom(true);
           }
         }
       }
     }
-  }, [messages]);
+  }, [messages, currentUser.id]);
 
   const handleSendMessage = async (e) => {
     e.preventDefault();

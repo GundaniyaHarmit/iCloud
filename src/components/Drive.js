@@ -9,6 +9,7 @@ const Drive = ({ user, onBack }) => {
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const fileInputRef = useRef(null);
+  const scrollRef = useRef(null);
 
   const API_URL = 'http://localhost:5000/api/services/files';
   const MAX_FILE_SIZE = 1000 * 1024 * 1024; // 1GB
@@ -23,6 +24,12 @@ const Drive = ({ user, onBack }) => {
   }, [user]);
 
   useEffect(() => { fetchFiles(); }, [fetchFiles]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [files]);
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
@@ -146,7 +153,7 @@ const Drive = ({ user, onBack }) => {
           </div>
         </div>
         <div className="col-lg-8">
-          <div className="glass-card shadow-lg p-4 h-100 overflow-auto" style={{ maxHeight: '600px' }}>
+          <div ref={scrollRef} className="glass-card shadow-lg p-4 h-100 overflow-auto" style={{ maxHeight: '600px' }}>
             <div className="d-flex justify-content-between align-items-center mb-4">
                 <h5 className="mb-0 text-dark font-semibold"><Database size={20} className="text-primary me-2" /> Storage</h5>
                 <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">{files.length} Files</span>

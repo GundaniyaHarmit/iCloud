@@ -23,6 +23,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: '',
   },
+  theme: {
+    type: String,
+    default: 'linear-gradient(135deg, #1d976c 0%, #93f9b9 100%)',
+  },
 }, { 
   timestamps: true,
   bufferCommands: false 
